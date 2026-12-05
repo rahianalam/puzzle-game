@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ছবি মেলাও পাজল</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful, warm, like a childhood toy box
+   IDEA: a wooden tile-puzzle tray you slide pieces around in
+   PICTURE: the puzzle board itself, framed like a toy tray
+   COLOUR and TYPE: deep teal ground, sunflower yellow, coral accent; Baloo Da 2
+   LAYOUT: modest header, board centred large, stats + buttons below */
+:root{color-scheme:light dark;--bg:light-dark(#e9f4ef,#0b2a2b);--card:light-dark(#ffffff,#123b3c);--ink:light-dark(#10302f,#eaf6f1);--mute:light-dark(#4d6b69,#9fc0bb);--sun:#ffc94a;--coral:#ff6b5b;--teal:#14706b;--tray:light-dark(#c98b4f,#8a5a2e);--line:light-dark(#d5e6df,#1f5051)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Baloo Da 2",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button,input{font:inherit}
+button{cursor:pointer;min-height:44px;border-radius:14px;border:0;padding:8px 18px;font-weight:700}
+button:focus-visible,input:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#login{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 20% 15%,#1d8a82 0,transparent 45%),radial-gradient(circle at 85% 90%,#0e4f4c 0,transparent 50%),#0b2a2b}
+.lbox{width:min(420px,100%);background:var(--card);border-radius:26px;padding:30px 26px;box-shadow:0 20px 60px #0007}
+.lbox h1{margin:0 0 4px;font-size:clamp(30px,7vw,40px);line-height:1.05;text-wrap:balance}
+.lbox p{margin:0 0 20px;color:var(--mute)}
+.mini{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:120px;margin:0 0 18px;transform:rotate(-4deg)}
+.mini i{aspect-ratio:1;border-radius:6px;background:var(--sun)}.mini i:nth-child(odd){background:var(--coral)}.mini i:nth-child(5){background:var(--teal)}
+label{display:block;font-weight:700;margin-bottom:6px}
+input[type=email]{width:100%;font-size:17px;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.err{color:var(--coral);font-size:14px;min-height:22px;margin:6px 0}
+.go{width:100%;background:var(--sun);color:#3a2700;font-size:19px}
+.go:hover{filter:brightness(1.05)}
+.note{font-size:13px;color:var(--mute);margin-top:14px}
+</style>
+<section id="login">
+  <form class="lbox" id="lform" novalidate>
+    <div class="mini"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <h1>ছবি মেলাও পাজল</h1>
+    <p>এলোমেলো টুকরোগুলো সাজিয়ে পুরো ছবিটা মিলিয়ে দাও। যত জিতবে, তত কঠিন হবে।</p>
+    <label for="email">তোমার ইমেইল</label>
+    <input type="email" id="email" autocomplete="email" placeholder="name@example.com" required>
+    <div class="err" id="err"></div>
+    <button class="go" type="submit">পরের ধাপ →</button>
+    <div class="note">তোমার লেভেল আর পয়েন্ট তোমার ইমেইলের নামে সেভ থাকবে।</div>
+  </form>
+  <form class="lbox hide" id="nform" novalidate>
+    <div class="mini"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <h1>তোমার নাম কী?</h1>
+    <p>এই নামেই তোমাকে অভিনন্দন জানানো হবে, আর লিডারবোর্ডেও এই নাম দেখাবে।</p>
+    <p class="note" style="margin:-10px 0 14px">ইমেইল: <b id="nEmail"></b></p>
+    <label for="nick">তোমার নাম</label>
+    <input type="text" id="nick" maxlength="20" autocomplete="nickname" placeholder="যেমন: রাহুল" required>
+    <div class="err" id="nerr"></div>
+    <button class="go" type="submit">খেলা শুরু করো</button>
+    <button class="ghost" type="button" id="nBack" style="width:100%;margin-top:8px">← ইমেইল বদলাও</button>
+  </form>
+</section>
+<style>
+#nick{width:100%;font-size:17px;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.ghost{background:transparent;color:var(--ink);border:2px solid var(--line);min-height:40px;padding:4px 14px;font-size:15px}
+</style>
+
+<style>
+#game{max-width:1000px;margin:0 auto;padding:16px max(4vw,14px) 40px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.top h2{margin:0;font-size:clamp(24px,5vw,32px);line-height:1.05}
+.who{font-size:14px;color:var(--mute);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.who b{color:var(--ink);overflow-wrap:anywhere}
+.ghost{background:transparent;color:var(--ink);border:2px solid var(--line);min-height:40px;padding:4px 14px;font-size:15px}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.st{background:var(--card);border-radius:16px;padding:8px 10px;text-align:center;border:2px solid var(--line)}
+.st small{display:block;color:var(--mute);font-size:13px;line-height:1.2}
+.st b{font-size:clamp(18px,4vw,24px);white-space:nowrap}
+.st.pts b{color:var(--coral)}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:18px;align-items:start}
+.tray{background:var(--tray);padding:clamp(8px,2vw,14px);border-radius:22px;box-shadow:inset 0 -6px 0 #0003,0 14px 30px #0004}
+#board{position:relative;width:100%;aspect-ratio:1;display:grid;gap:2px;background:#0004;border-radius:12px;overflow:hidden;touch-action:none;user-select:none}
+.tile{background-repeat:no-repeat;cursor:pointer;transition:transform .15s,box-shadow .15s;box-shadow:inset 0 0 0 1px #fff3}
+.tile:hover{transform:scale(.97)}
+.tile.sel{box-shadow:inset 0 0 0 4px var(--sun);transform:scale(.93);z-index:2}
+.tile.ok{box-shadow:inset 0 0 0 1px #fff2}
+.solved .tile{box-shadow:none;transition:box-shadow .4s}
+#board.solved{gap:0}
+.side{display:flex;flex-direction:column;gap:12px}
+.pv{background:var(--card);border-radius:18px;padding:10px;border:2px solid var(--line)}
+.pv img{width:100%;aspect-ratio:1;border-radius:10px;display:block}
+.pv p{margin:6px 2px 0;font-size:14px;color:var(--mute)}
+.pv p b{color:var(--ink)}
+.btns{display:grid;gap:8px}
+.b1{background:var(--teal);color:#fff}.b2{background:var(--sun);color:#3a2700}.b3{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.bar{height:10px;border-radius:9px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--coral);width:0;transition:width .3s}
+.help{font-size:14px;color:var(--mute);margin:0}
+.peek{position:absolute;inset:0;background-size:cover;opacity:0;pointer-events:none;transition:opacity .25s;z-index:5}
+.peek.on{opacity:1}
+@media(max-width:720px){.main{grid-template-columns:1fr}.side{display:grid;grid-template-columns:110px minmax(0,1fr);align-items:start}.pv p{display:none}}
+@media(max-width:480px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.st.hm{display:none}}
+</style>
+<section id="game" class="hide">
+  <div class="top">
+    <h2 id="title">লেভেল ১</h2>
+    <div class="who">খেলোয়াড়: <b id="uname"></b> <button class="ghost" id="rename">নাম বদলাও</button> <button class="ghost" id="logout">লগআউট</button></div>
+  </div>
+  <div class="stats">
+    <div class="st"><small>লেভেল</small><b id="sLv">1</b></div>
+    <div class="st"><small>গ্রিড</small><b id="sGr">3×3</b></div>
+    <div class="st"><small>চাল</small><b id="sMv">0</b></div>
+    <div class="st hm"><small>সময়</small><b id="sTm">0:00</b></div>
+    <div class="st pts"><small>মোট পয়েন্ট</small><b id="sPt">0</b></div>
+  </div>
+  <div class="main">
+    <div class="tray"><div id="board"></div></div>
+    <div class="side">
+      <div class="pv"><img id="pvImg" alt="আসল ছবি"><p>ছবি: <b id="pvName"></b></p></div>
+      <div class="btns">
+        <div>
+          <div class="bar"><i id="prog"></i></div>
+          <p class="help" id="progT">ঠিক জায়গায়: 0%</p>
+        </div>
+        <button class="b2" id="peekBtn">ছবি দেখো (ইঙ্গিত)</button>
+        <button class="b1" id="shuffleBtn">আবার এলোমেলো করো</button>
+        <button class="b3" id="newImg">নতুন ছবি</button>
+        <p class="help">দুটো টুকরোতে একে একে ট্যাপ করো, জায়গা বদলে যাবে। পুরো ছবি মিলে গেলে তুমি জিতবে।</p>
+      </div>
+    </div>
+  </div>
+  <div class="lb">
+    <div class="lbh"><h3>🏆 লিডারবোর্ড</h3><span id="lbState">লোড হচ্ছে…</span></div>
+    <ol id="lbList"></ol>
+    <p class="help">শীর্ষ ২০ জন খেলোয়াড়, মোট পয়েন্ট অনুযায়ী। শুধু তোমার দেওয়া নাম দেখায়, ইমেইল নয়।</p>
+  </div>
+</section>
+<style>
+.lb{margin-top:22px;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px clamp(14px,3vw,22px)}
+.lbh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.lbh h3{margin:0;font-size:24px}
+#lbState{font-size:14px;color:var(--mute)}
+#lbList{list-style:none;margin:10px 0;padding:0;display:grid;gap:6px}
+#lbList li{display:grid;grid-template-columns:40px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 12px;border-radius:12px;background:var(--bg)}
+#lbList li.me{outline:3px solid var(--sun)}
+.rk{font-weight:800;font-size:18px;text-align:center}
+li:nth-child(1) .rk{color:#d4a017}li:nth-child(2) .rk{color:#8f9aa3}li:nth-child(3) .rk{color:#b87333}
+.nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.lv{font-size:14px;color:var(--mute);white-space:nowrap}
+.pt{font-weight:800;color:var(--coral);white-space:nowrap;text-align:right}
+.empty{color:var(--mute);padding:10px 2px}
+</style>
+
+<style>
+#win{position:fixed;inset:0;background:#031a1bcc;display:grid;place-items:center;padding:20px;z-index:20}
+.wbox{background:var(--card);border-radius:26px;padding:28px 24px;width:min(420px,100%);text-align:center;box-shadow:0 20px 60px #0008;animation:pop .4s ease-out}
+@keyframes pop{from{transform:scale(.7);opacity:0}to{transform:none;opacity:1}}
+.wbox h3{margin:0;font-size:clamp(30px,7vw,42px);line-height:1.05;color:var(--coral)}
+.wbox p{margin:8px 0}
+.earn{font-size:44px;font-weight:800;color:var(--teal);line-height:1.1}
+.brk{font-size:14px;color:var(--mute)}
+#conf{position:fixed;inset:0;pointer-events:none;z-index:21;width:100%;height:100%}
+</style>
+<div id="win" class="hide">
+  <div class="wbox">
+    <h3 id="wHead">অভিনন্দন! 🎉</h3>
+    <p id="wMsg">তুমি ছবিটা মিলিয়ে ফেলেছো!</p>
+    <div class="earn" id="wPts">+0</div>
+    <p class="brk" id="wBrk"></p>
+    <button class="go" id="nextBtn">পরের লেভেল →</button>
+  </div>
+</div>
+<canvas id="conf"></canvas>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- levels: easy → hard ---------- */
+function gridFor(lv){return lv<=2?3:lv<=4?4:lv<=6?5:lv<=9?6:lv<=12?7:8}
+
+/* ---------- procedural world scenes (no internet needed) ---------- */
+let seed=1;const rnd=()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646};
+const R=(a,b)=>a+rnd()*(b-a);
+function sky(g,S,c1,c2){const gr=g.createLinearGradient(0,0,0,S);gr.addColorStop(0,c1);gr.addColorStop(1,c2);g.fillStyle=gr;g.fillRect(0,0,S,S)}
+function sun(g,x,y,r,c){const gr=g.createRadialGradient(x,y,0,x,y,r*3);gr.addColorStop(0,c);gr.addColorStop(.3,c+'aa');gr.addColorStop(1,c+'00');g.fillStyle=gr;g.fillRect(0,0,9999,9999);g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
+function hills(g,S,y,amp,c,n){g.fillStyle=c;g.beginPath();g.moveTo(0,S);for(let x=0;x<=S;x+=S/n)g.lineTo(x,y+Math.sin(x/S*R(3,7)+R(0,6))*amp*R(.4,1));g.lineTo(S,S);g.fill()}
+function peaks(g,S,base,h,c,snow){let x=-50;while(x<S+50){const w=R(120,240),t=base-R(h*.5,h);g.fillStyle=c;g.beginPath();g.moveTo(x,base);g.lineTo(x+w/2,t);g.lineTo(x+w,base);g.fill();if(snow){g.fillStyle='#fff';g.beginPath();g.moveTo(x+w/2,t);g.lineTo(x+w/2-w*.12,t+(base-t)*.25);g.lineTo(x+w/2,t+(base-t)*.2);g.lineTo(x+w/2+w*.12,t+(base-t)*.25);g.fill()}x+=w*R(.5,.8)}}
+function stars(g,S,n){g.fillStyle='#fff';for(let i=0;i<n;i++){g.globalAlpha=R(.3,1);g.fillRect(R(0,S),R(0,S*.6),R(1,3),R(1,3))}g.globalAlpha=1}
+function clouds(g,S,n,c){g.fillStyle=c;for(let i=0;i<n;i++){const x=R(0,S),y=R(30,S*.35),w=R(60,140);for(let j=0;j<5;j++){g.beginPath();g.arc(x+j*w/5,y+Math.sin(j)*8,w/5+R(4,14),0,7);g.fill()}}}
+function water(g,S,y,c1,c2){const gr=g.createLinearGradient(0,y,0,S);gr.addColorStop(0,c1);gr.addColorStop(1,c2);g.fillStyle=gr;g.fillRect(0,y,S,S-y);g.strokeStyle='#ffffff55';g.lineWidth=2;for(let i=0;i<40;i++){const yy=R(y+5,S),x=R(0,S);g.beginPath();g.moveTo(x,yy);g.lineTo(x+R(10,40),yy);g.stroke()}}
+const scenes=[
+ {n:'মিশরের পিরামিড, মরুভূমি',d(g,S){sky(g,S,'#f7a440','#ffe0a3');sun(g,S*.75,S*.28,40,'#fff3c4');hills(g,S,S*.72,18,'#e8b465',4);[[.18,.62,.28],[.48,.66,.38],[.78,.68,.22]].forEach(([x,b,w])=>{const X=x*S,B=S*.78,W=w*S,H=W*.75;g.fillStyle='#d99a4a';g.beginPath();g.moveTo(X-W/2,B);g.lineTo(X,B-H);g.lineTo(X+W/2,B);g.fill();g.fillStyle='#b97a34';g.beginPath();g.moveTo(X,B-H);g.lineTo(X+W/2,B);g.lineTo(X+W*.1,B);g.fill()});hills(g,S,S*.84,12,'#f0c27a',3);for(let i=0;i<3;i++){const x=R(.1,.9)*S;g.fillStyle='#6b4a23';g.fillRect(x,S*.86,26,10);g.fillRect(x+4,S*.82,6,6)}}},
+ {n:'আল্পস পাহাড় ও লেক',d(g,S){sky(g,S,'#5fb4e8','#d5f0ff');clouds(g,S,4,'#ffffffcc');peaks(g,S,S*.6,S*.4,'#6d7f99',true);peaks(g,S,S*.62,S*.22,'#4b5d78',false);water(g,S,S*.62,'#3e8fc4','#1b5f8a');hills(g,S,S*.82,20,'#2f7a3c',5);for(let i=0;i<14;i++){const x=R(0,S),y=S*R(.8,.95),h=R(30,60);g.fillStyle='#1d5428';g.beginPath();g.moveTo(x,y-h);g.lineTo(x-h/3,y);g.lineTo(x+h/3,y);g.fill()}}},
+ {n:'সমুদ্রে সূর্যাস্ত',d(g,S){sky(g,S,'#3b1d5e','#ff8a4c');sun(g,S*.5,S*.55,60,'#ffd166');water(g,S,S*.58,'#ff7b54','#2b1846');g.fillStyle='#ffd16655';for(let i=0;i<12;i++)g.fillRect(S*.5-R(10,80),S*.6+i*18,R(20,160),4);const x=S*R(.15,.3),y=S*.7;g.fillStyle='#1a0f2a';g.beginPath();g.moveTo(x-40,y);g.lineTo(x+50,y);g.lineTo(x+35,y+14);g.lineTo(x-28,y+14);g.fill();g.beginPath();g.moveTo(x+4,y-4);g.lineTo(x+4,y-90);g.lineTo(x+46,y-6);g.fill();for(let i=0;i<5;i++){const bx=R(.5,.9)*S,by=R(.15,.35)*S;g.strokeStyle='#1a0f2a';g.lineWidth=3;g.beginPath();g.moveTo(bx-10,by);g.quadraticCurveTo(bx-5,by-6,bx,by);g.quadraticCurveTo(bx+5,by-6,bx+10,by);g.stroke()}}},
+ {n:'রাতের শহর',d(g,S){sky(g,S,'#07142e','#284a7e');stars(g,S,120);g.fillStyle='#f5f1d0';g.beginPath();g.arc(S*.8,S*.18,34,0,7);g.fill();let x=0;while(x<S){const w=R(40,90),h=R(S*.2,S*.6);g.fillStyle=`hsl(220,30%,${R(10,20)}%)`;g.fillRect(x,S-h-S*.12,w,h);for(let yy=S-h-S*.12+10;yy<S*.86;yy+=16)for(let xx=x+6;xx<x+w-8;xx+=14)if(rnd()<.45){g.fillStyle=rnd()<.7?'#ffd66b':'#9fd8ff';g.fillRect(xx,yy,7,9)}x+=w+R(2,10)}water(g,S,S*.88,'#1c3560','#0a1530')}},
+ {n:'নর্দার্ন লাইটস (অরোরা)',d(g,S){sky(g,S,'#020b1f','#0b3045');stars(g,S,160);for(let k=0;k<3;k++){const c=['#3dffb0','#58c8ff','#b06cff'][k];g.globalAlpha=.35;for(let i=0;i<60;i++){const x=i/60*S,y=S*.25+Math.sin(i/8+k)*60+k*30;const gr=g.createLinearGradient(0,y,0,y+R(100,180));gr.addColorStop(0,c);gr.addColorStop(1,c+'00');g.fillStyle=gr;g.fillRect(x,y,S/60+2,180)}}g.globalAlpha=1;peaks(g,S,S*.8,S*.25,'#0e1d2c',true);hills(g,S,S*.86,10,'#e8f2ff',3);for(let i=0;i<10;i++){const x=R(0,S),y=S*R(.88,.98),h=R(30,55);g.fillStyle='#0a1a14';g.beginPath();g.moveTo(x,y-h);g.lineTo(x-h/3,y);g.lineTo(x+h/3,y);g.fill()}}},
+ {n:'জাপানের প্যাগোডা ও চেরি ফুল',d(g,S){sky(g,S,'#ffd9e3','#fff6ee');sun(g,S*.3,S*.3,50,'#ff6f61');peaks(g,S,S*.7,S*.3,'#c3b5d9',true);hills(g,S,S*.78,14,'#7fb36a',4);const px=S*.66,base=S*.8;for(let i=0;i<5;i++){const w=110-i*16,y=base-i*46;g.fillStyle='#9e2b25';g.fillRect(px-w*.35,y-36,w*.7,36);g.fillStyle='#3a2a2a';g.beginPath();g.moveTo(px-w/2-14,y-34);g.lineTo(px+w/2+14,y-34);g.lineTo(px+w*.3,y-50);g.lineTo(px-w*.3,y-50);g.fill()}g.fillRect(px-2,base-5*46-40,4,30);for(let i=0;i<220;i++){const cx=rnd()<.5?R(0,S*.35):R(S*.85,S),cy=R(S*.45,S*.75);g.fillStyle=`hsl(${R(330,350)},80%,${R(78,90)}%)`;g.beginPath();g.arc(cx,cy,R(4,10),0,7);g.fill()}g.fillStyle='#5b3a29';g.fillRect(S*.15,S*.7,10,S*.2);g.fillRect(S*.92,S*.7,10,S*.2)}},
+ {n:'আফ্রিকার সাভানা',d(g,S){sky(g,S,'#ff9a3c','#ffe08a');sun(g,S*.5,S*.45,70,'#fff0b3');hills(g,S,S*.7,16,'#c8762f',3);hills(g,S,S*.78,10,'#a35a20',4);const tree=(x,y,s)=>{g.fillStyle='#2b1a0e';g.fillRect(x-4*s,y-80*s,8*s,80*s);g.beginPath();g.ellipse(x,y-86*s,70*s,16*s,0,0,7);g.fill()};tree(S*.25,S*.78,1.2);tree(S*.8,S*.76,.8);const gx=S*.55,gy=S*.78;g.fillStyle='#2b1a0e';g.fillRect(gx,gy-60,40,22);g.fillRect(gx+2,gy-38,5,38);g.fillRect(gx+32,gy-38,5,38);g.save();g.translate(gx+36,gy-58);g.rotate(-.35);g.fillRect(0,-70,9,72);g.fillRect(-4,-82,20,12);g.restore()}},
+ {n:'গ্রীসের সাদা গ্রাম ও নীল সাগর',d(g,S){sky(g,S,'#7cc8ff','#e6f6ff');sun(g,S*.85,S*.15,34,'#fff7cf');water(g,S,S*.45,'#1f8fd6','#0b4f8f');g.fillStyle='#d9c6a5';g.beginPath();g.moveTo(0,S*.55);g.quadraticCurveTo(S*.5,S*.42,S,S*.6);g.lineTo(S,S);g.lineTo(0,S);g.fill();for(let r=0;r<5;r++)for(let i=0;i<7;i++){const x=i*S/6.5+R(-15,15)+(r%2)*30,y=S*.55+r*S*.09,w=R(50,80),h=R(36,50);g.fillStyle='#fdfdfb';g.fillRect(x,y,w,h);g.fillStyle='#1d5fb8';if(rnd()<.25){g.beginPath();g.arc(x+w/2,y,w/3,Math.PI,0);g.fill()}g.fillRect(x+w*.4,y+h*.45,w*.2,h*.55);g.fillRect(x+6,y+8,10,10)}}}
+];
+function makeImage(idx,s){seed=s;const S=720,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d');scenes[idx].d(g,S);
+ const v=g.createRadialGradient(S/2,S/2,S*.4,S/2,S/2,S*.75);v.addColorStop(0,'#0000');v.addColorStop(1,'#0004');g.fillStyle=v;g.fillRect(0,0,S,S);return c.toDataURL('image/jpeg',.9)}
+
+/* ---------- state ---------- */
+let user=null,P=null,order=[],sel=-1,moves=0,t0=0,timer=null,img='',sceneIdx=0,N=3,done=false;
+function loadUser(email,nick){user=email;P=store.get('pz:'+email)||{level:1,points:0,wins:0,best:{}};if(nick)P.nick=nick;if(!P.nick)P.nick='খেলোয়াড়';store.set('pz:last',email);store.set('pz:'+user,P)}
+function save(){store.set('pz:'+user,P);cloudSave()}
+
+/* ---------- shared leaderboard + cloud progress (db) ---------- */
+let db=null,uid=null,lbUnsub=null,lbRows=[],writing=Promise.resolve();
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const emailKey=e=>e.replace(/[^A-Za-z0-9_\-.~:@+]/g,'_').slice(0,190);
+async function initDb(){try{const w=window.claude;if(!w||!w.use){document.querySelector('.lb').classList.add('hide');return}
+  db=await w.use('db');const u=await w.use('user');uid=u?await u.id():null;
+  if(!db){lbMsg('লিডারবোর্ড দেখতে claude.ai-তে সাইন ইন করো');return}
+  subscribeLb();if(user)syncProgress()}catch(e){lbMsg('লিডারবোর্ড লোড করা যায়নি')}}
+function lbMsg(t){$('lbState').textContent=t;if(!lbRows.length)$('lbList').innerHTML=''}
+function subscribeLb(){if(lbUnsub)return;let to=setTimeout(()=>lbMsg('সার্ভারে পৌঁছানো যাচ্ছে না, একটু পরে দেখো'),10000);
+  lbUnsub=db.collection('scores').orderBy('points','desc').limit(20).onSnapshot(s=>{if(!s.metadata.fromCache)clearTimeout(to);lbRows=s.docs.map(d=>({id:d.id,...d.data()}));renderLb();$('lbState').textContent='লাইভ আপডেট হচ্ছে'},e=>{clearTimeout(to);lbMsg('লিডারবোর্ড বন্ধ আছে')})}
+function renderLb(){const L=$('lbList');if(!lbRows.length){L.innerHTML='<li class="empty" style="display:block">এখনো কেউ স্কোর করেনি। প্রথম হও!</li>';return}
+  L.innerHTML=lbRows.map((r,i)=>`<li class="${r.id===uid?'me':''}"><span class="rk">${bn(i+1)}</span><span class="nm">${esc(r.nick||'খেলোয়াড়')}</span><span class="lv">লেভেল ${bn(Number(r.level)||1)}</span><span class="pt">${bn(Number(r.points)||0)}</span></li>`).join('')}
+async function syncProgress(){if(!db||!uid||!user)return;try{const ref=db.collection('data/users/'+uid).doc(emailKey(user));const s=await ref.get();
+  if(s.exists){const r=s.data();if((Number(r.points)||0)>P.points){P.level=Number(r.level)||1;P.points=Number(r.points)||0;P.wins=Number(r.wins)||0;store.set('pz:'+user,P);if(!done)newRound(false)}}
+  cloudSave()}catch(e){}}
+function cloudSave(){if(!db||!uid||!user)return;const prog={level:P.level,points:P.points,wins:P.wins,at:Date.now()},row={nick:String(P.nick||'খেলোয়াড়').slice(0,20),level:P.level,points:P.points,wins:P.wins,at:Date.now()};
+  writing=writing.then(()=>db.collection('data/users/'+uid).doc(emailKey(user)).set(prog)).catch(()=>{}).then(()=>P.points>0?db.doc('scores/'+uid).set(row):null).catch(e=>{if(e&&e.code==='invalid_argument')$('lbState').textContent='তোমার স্কোর পোস্ট করার অনুমতি নেই';})}
+
+/* ---------- login ---------- */
+$('lform').addEventListener('submit',e=>{e.preventDefault();const v=$('email').value.trim().toLowerCase();
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)){$('err').textContent='একটা সঠিক ইমেইল লেখো, যেমন name@gmail.com';return}
+ $('err').textContent='';pending=v;renaming=false;showName((store.get('pz:'+v)||{}).nick||'')});
+let pending='',renaming=false;
+function showName(pre){$('lform').classList.add('hide');$('nform').classList.remove('hide');$('nEmail').textContent=pending;$('nick').value=pre;$('nerr').textContent='';
+ $('nBack').textContent=renaming?'← গেমে ফিরে যাও':'← ইমেইল বদলাও';$('nform').querySelector('.go').textContent=renaming?'নাম সেভ করো':'খেলা শুরু করো';setTimeout(()=>$('nick').focus(),50)}
+$('nform').addEventListener('submit',e=>{e.preventDefault();const n=$('nick').value.replace(/\s+/g,' ').trim().slice(0,20);
+ if(n.length<2){$('nerr').textContent='অন্তত ২ অক্ষরের একটা নাম লেখো';return}
+ if(renaming){P.nick=n;save();renaming=false;backToGame();return}
+ loadUser(pending,n);enter()});
+$('nBack').addEventListener('click',()=>{if(renaming){renaming=false;backToGame()}else{$('nform').classList.add('hide');$('lform').classList.remove('hide');$('email').focus()}});
+$('rename').addEventListener('click',()=>{renaming=true;pending=user;$('game').classList.add('hide');$('login').classList.remove('hide');showName(P.nick||'')});
+function backToGame(){$('login').classList.add('hide');$('game').classList.remove('hide');$('uname').textContent=P.nick;renderLb()}
+$('logout').addEventListener('click',()=>{clearInterval(timer);try{localStorage.removeItem('pz:last')}catch(e){}user=null;$('game').classList.add('hide');$('login').classList.remove('hide');$('nform').classList.add('hide');$('lform').classList.remove('hide');$('email').value=''});
+function enter(){$('login').classList.add('hide');$('game').classList.remove('hide');$('uname').textContent=P.nick;newRound(true);renderLb();syncProgress()}
+
+/* ---------- round ---------- */
+function newRound(freshImg){N=gridFor(P.level);if(freshImg||!img){let k;do{k=Math.floor(Math.random()*scenes.length)}while(k===sceneIdx&&scenes.length>1);sceneIdx=k;img=makeImage(k,Math.floor(Math.random()*1e9)+1)}
+ $('pvImg').src=img;$('pvName').textContent=scenes[sceneIdx].n;shuffle();updateStats()}
+function shuffle(){const T=N*N;order=[...Array(T).keys()];
+ do{for(let i=T-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}}while(order.filter((v,i)=>v===i).length>Math.max(1,T*.15));
+ sel=-1;moves=0;done=false;t0=Date.now();clearInterval(timer);timer=setInterval(tick,1000);render();tick()}
+function render(){const b=$('board');b.className='';b.style.gridTemplateColumns=`repeat(${N},1fr)`;
+ b.innerHTML=order.map((p,i)=>{const r=Math.floor(p/N),c=p%N,pc=N>1?100/(N-1):0;return `<div class="tile${p===i?' ok':''}${i===sel?' sel':''}" data-i="${i}" style="background-image:url(${img});background-size:${N*100}% ${N*100}%;background-position:${c*pc}% ${r*pc}%"></div>`}).join('')+`<div class="peek" id="peek" style="background-image:url(${img})"></div>`;
+ const ok=order.filter((v,i)=>v===i).length,pct=Math.round(ok/order.length*100);$('prog').style.width=pct+'%';$('progT').textContent='ঠিক জায়গায়: '+bn(pct)+'%';$('sMv').textContent=bn(moves)}
+$('board').addEventListener('click',e=>{if(done)return;const t=e.target.closest('.tile');if(!t)return;const i=+t.dataset.i;
+ if(sel<0){sel=i;render();return}if(sel===i){sel=-1;render();return}
+ [order[sel],order[i]]=[order[i],order[sel]];sel=-1;moves++;render();if(order.every((v,k)=>v===k))win()});
+function tick(){const s=Math.floor((Date.now()-t0)/1000);$('sTm').textContent=bn(Math.floor(s/60))+':'+bn(String(s%60).padStart(2,'0'))}
+function updateStats(){$('title').textContent='লেভেল '+bn(P.level);$('sLv').textContent=bn(P.level);$('sGr').textContent=bn(N)+'×'+bn(N);$('sPt').textContent=bn(P.points)}
+
+/* ---------- win & scoring ---------- */
+function win(){done=true;clearInterval(timer);$('board').classList.add('solved');
+ const secs=Math.max(1,Math.round((Date.now()-t0)/1000)),T=N*N;
+ const base=N*N*10,par=T,mvB=Math.max(0,Math.round((par*1.5-moves)*5)),tmB=Math.max(0,Math.round((T*6-secs)*2)),pts=base+mvB+tmB;
+ P.points+=pts;P.wins++;const done_lv=P.level;P.level++;save();
+ setTimeout(()=>{$('wHead').textContent=`অভিনন্দন, ${P.nick}! 🎉`;$('wMsg').textContent=`${P.nick}, তুমি লেভেল ${bn(done_lv)} জিতে গেছো! মাত্র ${bn(moves)} চালে, ${bn(secs)} সেকেন্ডে পুরো ছবি মিলিয়েছো।`;$('wPts').textContent='+'+bn(pts)+' পয়েন্ট';
+  $('wBrk').textContent=`বেস ${bn(base)} + কম চালের বোনাস ${bn(mvB)} + দ্রুততার বোনাস ${bn(tmB)} · মোট ${bn(P.points)}`;
+  $('nextBtn').textContent=gridFor(P.level)>N?`পরের লেভেল (${bn(gridFor(P.level))}×${bn(gridFor(P.level))}, আরও কঠিন) →`:'পরের লেভেল →';
+  $('win').classList.remove('hide');confetti();updateStats();$('nextBtn').focus()},650)}
+$('nextBtn').addEventListener('click',()=>{$('win').classList.add('hide');newRound(true)});
+
+/* ---------- tools ---------- */
+const peek=on=>{const p=$('peek');if(p)p.classList.toggle('on',on)};
+$('peekBtn').addEventListener('pointerdown',()=>peek(true));['pointerup','pointerleave','pointercancel'].forEach(ev=>$('peekBtn').addEventListener(ev,()=>peek(false)));
+$('peekBtn').addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter')peek(true)});$('peekBtn').addEventListener('keyup',()=>peek(false));
+$('shuffleBtn').addEventListener('click',()=>{if(!done)shuffle()});
+$('newImg').addEventListener('click',()=>{if(!done)newRound(true)});
+
+/* ---------- confetti ---------- */
+function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const c=$('conf'),g=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
+ const cols=['#ffc94a','#ff6b5b','#14706b','#58c8ff','#ffffff'],ps=Array.from({length:160},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.5,vx:(Math.random()-.5)*4,vy:2+Math.random()*4,r:Math.random()*6,s:4+Math.random()*6,c:cols[Math.floor(Math.random()*5)]}));
+ let f=0;const step=()=>{g.clearRect(0,0,c.width,c.height);ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.r+=.1;g.save();g.translate(p.x,p.y);g.rotate(p.r);g.fillStyle=p.c;g.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);g.restore()});if(++f<220)requestAnimationFrame(step);else g.clearRect(0,0,c.width,c.height)};step()}
+
+/* ---------- auto-login remembered user ---------- */
+const last=store.get('pz:last'),lastP=last&&store.get('pz:'+last);
+if(last&&lastP&&lastP.nick){loadUser(last);enter()}else if(last){pending=last;$('email').value=last;showName('')}
+initDb();
+}
+</script>
+</body>
+</html>
